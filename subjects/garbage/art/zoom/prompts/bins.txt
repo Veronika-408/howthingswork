@@ -10,6 +10,6 @@ Do NOT add, remove, move, rotate or resize anything. Do NOT change the compositi
 
 ADD ONLY fine detail inside the existing shapes: crisp fine ink linework, rivets and panel lines, ribs, frames and stringers, cables and pipes, fabric and metal textures, faces, hands and clothing folds on the small figures, delicate watercolor washes and granulation. Make it technically correct for a modern two-axle European rear-loader refuse collection truck.
 
-WHAT THIS AREA SHOWS: Green wheeled bins standing on the paving-stone pavement, a worker in orange hi-vis rolling one of them, the base of a lamp post.
+WHAT THIS AREA SHOWS: Black wheeled bins standing on the paving-stone pavement behind the straight kerb, a worker in orange hi-vis rolling one of them, the base of a lamp post.
 
 No text, letters, numbers, labels or logos anywhere. Output a 3:2 landscape image with the same framing as Image 1.

@@ -10,6 +10,6 @@ Do NOT add, remove, move, rotate or resize anything. Do NOT change the compositi
 
 ADD ONLY fine detail inside the existing shapes: crisp fine ink linework, rivets and panel lines, ribs, frames and stringers, cables and pipes, fabric and metal textures, faces, hands and clothing folds on the small figures, delicate watercolor washes and granulation. Make it technically correct for a modern two-axle European rear-loader refuse collection truck.
 
-WHAT THIS AREA SHOWS: The rear twin wheels of the garbage truck: one pair of black tyres side by side with grey steel hubs on the rear axle, the charcoal-grey wheel arch, the chassis, the drive shaft running forward, the hopper end of the yellow body above.
+WHAT THIS AREA SHOWS: The rear twin wheels of the garbage truck: one pair of black tyres side by side with a grey steel hub on the rear axle, standing on dark asphalt next to a straight stone kerb, the charcoal-grey wheel arch, the chassis, the drive shaft running forward.
 
 No text, letters, numbers, labels or logos anywhere. Output a 3:2 landscape image with the same framing as Image 1.

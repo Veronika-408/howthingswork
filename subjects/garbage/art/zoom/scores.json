@@ -1,107 +1,107 @@
 {
  "bins": {
-  "after": 0.9821,
-  "before": 0.9819,
+  "after": 0.976,
+  "before": 0.9755,
   "warped": true
  },
  "body": {
-  "after": 0.9847,
-  "before": 0.9846,
+  "after": 0.9858,
+  "before": 0.9856,
   "warped": true
  },
  "cab": {
-  "after": 0.985,
-  "before": 0.9849,
+  "after": 0.9885,
+  "before": 0.9884,
   "warped": true
  },
  "cab/beacons": {
-  "after": 0.9866,
-  "before": 0.9859,
+  "after": 0.9859,
+  "before": 0.9856,
   "warped": true
  },
  "cab/mirror": {
-  "after": 0.9917,
-  "before": 0.9916,
+  "after": 0.9897,
+  "before": 0.9897,
   "warped": true
  },
  "cab/wheel": {
-  "after": 0.9804,
-  "before": 0.9804,
+  "after": 0.9852,
+  "before": 0.985,
   "warped": true
  },
  "crew": {
-  "after": 0.9874,
-  "before": 0.987,
+  "after": 0.987,
+  "before": 0.9866,
   "warped": true
  },
  "ejector": {
-  "after": 0.9884,
-  "before": 0.9883,
+  "after": 0.9844,
+  "before": 0.9842,
   "warped": true
  },
  "engine": {
-  "after": 0.9825,
-  "before": 0.9823,
+  "after": 0.9764,
+  "before": 0.9764,
   "warped": true
  },
  "fuel": {
-  "after": 0.9664,
-  "before": 0.9658,
-  "warped": true
+  "after": 0.9608,
+  "before": 0.9608,
+  "warped": false
  },
  "hopper": {
-  "after": 0.9722,
-  "before": 0.9719,
+  "after": 0.977,
+  "before": 0.9767,
   "warped": true
  },
  "hydraulics": {
-  "after": 0.9571,
-  "before": 0.9558,
+  "after": 0.9514,
+  "before": 0.9485,
   "warped": true
  },
  "lifter": {
-  "after": 0.9856,
-  "before": 0.9852,
+  "after": 0.9884,
+  "before": 0.9882,
   "warped": true
  },
  "lifter/camera": {
-  "after": 0.9485,
-  "before": 0.9481,
+  "after": 0.9506,
+  "before": 0.9502,
   "warped": true
  },
  "lifter/comb": {
-  "after": 0.9843,
-  "before": 0.9835,
+  "after": 0.9899,
+  "before": 0.9898,
   "warped": true
  },
  "lifter/falling": {
-  "after": 0.9669,
-  "before": 0.9669,
-  "warped": false
- },
- "lights": {
-  "after": 0.981,
-  "before": 0.981,
-  "warped": false
- },
- "packer": {
-  "after": 0.9828,
-  "before": 0.9826,
+  "after": 0.9792,
+  "before": 0.9791,
   "warped": true
  },
+ "lights": {
+  "after": 0.9831,
+  "before": 0.9828,
+  "warped": true
+ },
+ "packer": {
+  "after": 0.9804,
+  "before": 0.9804,
+  "warped": false
+ },
  "packer/blade": {
-  "after": 0.9726,
-  "before": 0.9721,
+  "after": 0.953,
+  "before": 0.9521,
   "warped": true
  },
  "packer/cylinders": {
-  "after": 0.9737,
-  "before": 0.9735,
+  "after": 0.974,
+  "before": 0.9733,
   "warped": true
  },
  "wheels": {
-  "after": 0.9804,
-  "before": 0.9798,
+  "after": 0.9803,
+  "before": 0.9796,
   "warped": true
  }
 }

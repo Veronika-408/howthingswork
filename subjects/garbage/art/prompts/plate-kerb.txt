@@ -1,0 +1,9 @@
+EDIT THIS EXACT IMAGE, keeping the same framing, perspective, style, linework and colours, and keeping the truck, every part of the truck, the rubbish, the two workers, the black bins, the cat and the street lamp exactly where they are and exactly as they look, with ONLY this change to the ground:
+
+The truck is parked properly along the kerb, parallel to it, ON THE ROAD. Repaint only the ground so that:
+- the kerb is ONE STRAIGHT stone kerb line running horizontally across the whole picture, parallel to the truck, just in front of the truck's tyres (slightly lower in the picture than the bottoms of the tyres), from the left edge of the ground to the right edge of the ground;
+- above and behind that kerb line, under and around the whole truck, is dark grey asphalt road: all of the truck's wheels stand on the asphalt, none on paving stones;
+- below and in front of the kerb line is a strip of paving-stone pavement running along the whole width, and the two workers, the bins, the cat and the base of the street lamp stand on this pavement;
+- remove the curved diagonal kerb and the paving stones that are now under the truck.
+
+Same hand-painted ink and watercolor look on ivory paper, the ground still fading softly into the paper with an irregular watercolor edge at the bottom and the sides. NO text, letters or numbers anywhere. Same 16:9 framing as the input.

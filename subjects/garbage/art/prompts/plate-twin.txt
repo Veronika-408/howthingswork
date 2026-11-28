@@ -1,0 +1,5 @@
+EDIT THIS EXACT IMAGE, keeping the same framing, perspective, style, colours and every other detail exactly as they are, with ONLY this correction:
+
+The REAR wheel of the garbage truck (the wheel under the back half of the body, behind the fuel tank) is wrong: on this truck the rear axle carries TWIN WHEELS, two tyres side by side on each side. Repaint ONLY that rear wheel so that the two tyres side by side are clearly visible, exactly like a lorry's twin rear wheels seen from slightly in front and above: the outer tyre with its grey steel hub, and right next to it, slightly behind and further from us, the second tyre clearly showing as a second black tyre tread. Same size, same position on the road. The FRONT wheel under the cab stays a single wheel. Do not move, add or remove anything else.
+
+NO text, letters or numbers anywhere. Same 16:9 framing as the input.
