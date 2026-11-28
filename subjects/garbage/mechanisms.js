@@ -16,7 +16,7 @@
         { name: "Into the box.", text: "Then the blade slides up and pushes the rubbish into the big box, squashing it tight against what is already there." }
       ],
       know: "Squashing makes rubbish take up a few times less space. Without it, the truck would be full after just one short street.",
-      caption: "Drag the black bin up to tip it, or just tap it. Then push the packer lever all the way to squash the rubbish into the box. The orange in the hoses is the oil that moves the machines.",
+      caption: "Press the buttons on the panel like a real crew: the first green one tips the bin, the second green one runs the packer, the red one stops everything. You can also drag the bin, push the packer lever, or click the orange light. The orange in the hoses is the oil that moves the machines.",
       control: { label: "Packer lever", min: "Rest", max: "Squash", value: 0,
         text: v => v < .02 ? "Resting." : v < .2 ? "The blade swings open." : v < .4 ? "The slide plate goes down." : v < .75 ? "The blade scoops." : v < .99 ? "Pushing into the box!" : "Done: back to rest." },
       callouts: [[1, 70, 520, 190, 700], [2, 760, 860, 560, 690], [3, 470, 112, 540, 400], [4, 900, 112, 880, 400]],
@@ -146,7 +146,7 @@
         hBin.addEventListener("pointerdown", e => {
           e.preventDefault(); window.__clearStep && window.__clearStep();
           const [x0, y0] = toDiagram(e), base = aPos, t0 = performance.now(); let moved = false;
-          autoTip = 0; aTarget = base; dragging = true;
+          autoTip = 0; aTarget = base; dragging = true; stopped = false;
           const move = ev => { const [x, y] = toDiagram(ev); if (Math.hypot(x - x0, y - y0) > 8) moved = true; aTarget = clamp(base + (y0 - y) / 280 + (x - x0) / 700); };
           const up = () => {
             removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
@@ -161,6 +161,61 @@
           if (d) { e.preventDefault(); e.stopPropagation(); autoTip = 0; aTarget = clamp(aTarget + d); }
           if (e.key === " " || e.key === "Enter") { e.preventDefault(); autoTip = 1; }
         });
+        // ---------------------------------------------------------------- the control panel and the beacons
+        // Like the panel on the side of a real rear loader: a green button runs the lifter, a green button
+        // runs one packer cycle, and the big red button stops everything at once. The panel is drawn on the
+        // paper above the bin; the buttons are real buttons (keyboard too).
+        let stopped = false, beaconOn = false, beaconT = 0, noteT = 0, note = "";
+        const panelG = el("g", { class: "gb-panel" }, handles);
+        el("rect", { x: 40, y: 48, width: 300, height: 120, rx: 16, fill: "#cfd3d6", stroke: "#2b2620", "stroke-width": 3.5 }, panelG);
+        el("rect", { x: 52, y: 60, width: 276, height: 96, rx: 10, fill: "none", stroke: "#8d949b", "stroke-width": 2 }, panelG);
+        for (const [x, y] of [[50, 58], [330, 58], [50, 158], [330, 158]]) el("circle", { cx: x, cy: y, r: 3.5, fill: "#6b7178" }, panelG);
+        const button = (cx, color, dark, label, icon, onPress) => {
+          const g = el("g", { tabindex: 0, role: "button", "aria-label": label, style: "cursor:pointer;outline:none" }, panelG);
+          el("circle", { cx, cy: 108, r: 36, fill: "#3a3632" }, g);
+          const cap = el("circle", { cx, cy: 106, r: 30, fill: color, stroke: dark, "stroke-width": 3 }, g);
+          const ico = el("path", { d: icon, fill: "none", stroke: "#fbf8f1", "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+          const press = e => {
+            e && e.preventDefault(); window.__clearStep && window.__clearStep();
+            cap.setAttribute("cy", 110); ico.setAttribute("transform", "translate(0 4)");
+            setTimeout(() => { cap.setAttribute("cy", 106); ico.removeAttribute("transform"); }, 160);
+            onPress();
+          };
+          g.addEventListener("pointerdown", press);
+          g.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.stopPropagation(); press(e); } });
+          return g;
+        };
+        // icons: a bin with an arrow up; the curved packer blade; a hand for stop
+        button(110, "#3f8f4a", "#24572c", "Green button: lift and tip the bin",
+          "M98,120 L98,100 L122,100 L122,120 Z M110,96 L110,82 M103,89 L110,82 L117,89", () => {
+            const resume = stopped; stopped = false;
+            const inHopper = bits.some(b => b.state === "rest");
+            if (resume || (autoTip === 0 && aPos < .05)) autoTip = 1;     // after a stop it carries on from where it was
+            else { note = "Wait, the lifter is already busy."; noteT = 1.6; }
+            if (inHopper && aPos < .05 && !resume) { note = "Another bin! Then press the second green button to squash it all."; noteT = 2.2; }
+          });
+        button(190, "#3f8f4a", "#24572c", "Second green button: run the packer once",
+          "M174,96 Q176,122 206,118 M178,92 L186,104", () => {
+            const resume = stopped; stopped = false;
+            if (!autoPack && (resume || cPos < .01)) { autoPack = true; cTarget = 1; }
+            else { note = "Wait, the packer is already busy."; noteT = 1.6; }
+          });
+        button(290, "#c0392b", "#7d1f15", "Red button: emergency stop",
+          "M276,96 L304,124 M304,96 L276,124", () => {
+            stopped = true; autoTip = 0; autoPack = false; aTarget = aPos; cTarget = cPos; st.setControl(cPos);
+          });
+        // the orange beacons on the tailgate: click one to make it flash; they also flash whenever the machine works
+        const BEACON = [445, 165];
+        const glow = el("circle", { cx: BEACON[0], cy: BEACON[1], r: 46, fill: "#ffae1f", opacity: 0, filter: "url(#bk-soft)" }, st.art);
+        const glowCore = el("circle", { cx: BEACON[0], cy: BEACON[1], r: 15, fill: "#ffd35c", opacity: 0 }, st.art);
+        const hBeacon = el("circle", { cx: BEACON[0], cy: BEACON[1], r: 34, class: "ck-handle", tabindex: 0, role: "button", "aria-label": "Orange warning light", style: "cursor:pointer" }, handles);
+        const toggleBeacon = e => {
+          e && e.preventDefault(); beaconOn = !beaconOn;
+          note = beaconOn ? "Blink, blink! The orange light tells drivers and cyclists: careful, the truck is working here." : "The orange light is off.";
+          noteT = 3;
+        };
+        hBeacon.addEventListener("pointerdown", toggleBeacon);
+        hBeacon.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.stopPropagation(); toggleBeacon(e); } });
         const arrows = {
           1: [st.arrow("M200,580 C220,450 300,430 372,500")],
           2: [st.arrow("M440,540 C450,600 470,630 490,665", { color: "#9c3b1c" })],
@@ -176,7 +231,7 @@
         placeBin(0, 0); placePacker(1, TH_REST);
         st.sig.garbage = () => ({ aPos, aTarget, cPos, cTarget, autoTip });
         return {
-          control(v) { if (!autoPack) cTarget = v; },
+          control(v) { if (!autoPack) { cTarget = v; if (Math.abs(v - cPos) > .02) stopped = false; } },
           step(n) {
             for (const [k, list] of Object.entries(arrows)) for (const a of list) +k === n ? a.draw(900) : a.hide();
             st.spot(n ? spots[n] : null);
@@ -187,6 +242,7 @@
           tick(dt) {
             // the lifter: a tap or a step runs it up, holds it a moment, and brings it down
             if (dragging) autoTip = 0;
+            if (stopped) { autoTip = 0; autoPack = false; aTarget = aPos; cTarget = cPos; }
             if (autoTip === 1) { aTarget = 1; if (aPos > .995) { autoTip = 2; autoTipT = 1.1; } }
             else if (autoTip === 2) { autoTipT -= dt; if (autoTipT <= 0) { autoTip = 0; aTarget = 0; } }
             const aStep = clamp(aTarget - aPos, -.9 * dt, .9 * dt); aPos += aStep;
@@ -210,6 +266,11 @@
             oilLift.rate = (aStep < 0 ? -1 : 1) * (.4 + la); oilLift.density = clamp(la * 1.6);
             oilPack.rate = (cStep < 0 ? -1 : 1) * (.4 + lc * 2); oilPack.density = clamp(lc * 4);
             for (const f of [oilLift, oilPack]) { f.tick(dt); f.draw(st.g); }
+            const working = Math.abs(aStep) > 1e-4 || Math.abs(cStep) > 1e-4;
+            beaconT += dt;
+            const flash = (beaconOn || working) && !stopped ? Math.max(0, Math.sin(beaconT * 9)) : 0;
+            glow.setAttribute("opacity", (flash * .75).toFixed(3)); glowCore.setAttribute("opacity", (flash * .9).toFixed(3));
+            if (noteT > 0) noteT -= dt;
             hBin.setAttribute("points", [[-10, -20], [BW * .85, -20], [BW * .85, BH * .75], [-10, BH * .75]]
               .map(q => binPt(q, LIFT[0] * lift, LIFT[1] * lift, phi).map(n => n.toFixed(1)).join(",")).join(" "));
             if (toSpawn > 0 && phi > 95) { spawnT -= dt; if (spawnT <= 0) { spawn(mouth); toSpawn--; spawnT = .07; } }
@@ -240,11 +301,13 @@
             }
             st.g.restore();
             const inHopper = bits.filter(b => b.state === "rest").length;
-            say(aPos > .02 ? (phi > 95 ? "Upside down! Out falls the rubbish." : aStep < 0 ? "The empty bin goes back down." : "The lifter grabs the bin and lifts it.")
+            say(stopped ? "STOP! Everything stops at once. A worker presses this button if someone is in danger. Press a green button to go on."
+              : noteT > 0 ? note
+              : aPos > .02 ? (phi > 95 ? "Upside down! Out falls the rubbish." : aStep < 0 ? "The empty bin goes back down." : "The lifter grabs the bin and lifts it.")
               : cPos > .01 ? (cPos < .2 ? "The blade swings open." : cPos < .4 ? "The slide plate goes down to the hopper." : cPos < .75 ? "The blade scoops the rubbish up." : "Squash! Into the box it goes.")
               : inHopper ? "Rubbish in the hopper. Push the packer lever all the way!"
               : packed ? `The box is filling up: ${Math.round(packed / 144 * 100)}% of the space used. Tip another bin!`
-              : "Drag the black bin up, or tap it.");
+              : "Drag the black bin up, or press the green button.");
           }
         };
       }

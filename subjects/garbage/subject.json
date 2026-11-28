@@ -21,7 +21,9 @@
       "hopper": "loading",
       "packer": "loading",
       "body": "loading",
-      "bins": "loading"
+      "bins": "loading",
+      "crew": "loading",
+      "lights": "loading"
     },
     "thumb": {
       "loading": "assets/garbage/book/loading.webp"
