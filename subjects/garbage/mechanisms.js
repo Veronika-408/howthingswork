@@ -146,7 +146,7 @@
         hBin.addEventListener("pointerdown", e => {
           e.preventDefault(); window.__clearStep && window.__clearStep();
           const [x0, y0] = toDiagram(e), base = aPos, t0 = performance.now(); let moved = false;
-          autoTip = 0; aTarget = base; dragging = true; stopped = false;
+          autoTip = 0; aTarget = base; dragging = true; stopped = false; done();
           const move = ev => { const [x, y] = toDiagram(ev); if (Math.hypot(x - x0, y - y0) > 8) moved = true; aTarget = clamp(base + (y0 - y) / 280 + (x - x0) / 700); };
           const up = () => {
             removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
@@ -167,41 +167,53 @@
         // paper above the bin; the buttons are real buttons (keyboard too).
         let stopped = false, beaconOn = false, beaconT = 0, noteT = 0, note = "";
         const panelG = el("g", { class: "gb-panel" }, handles);
-        el("rect", { x: 40, y: 48, width: 300, height: 120, rx: 16, fill: "#cfd3d6", stroke: "#2b2620", "stroke-width": 3.5 }, panelG);
-        el("rect", { x: 52, y: 60, width: 276, height: 96, rx: 10, fill: "none", stroke: "#8d949b", "stroke-width": 2 }, panelG);
-        for (const [x, y] of [[50, 58], [330, 58], [50, 158], [330, 158]]) el("circle", { cx: x, cy: y, r: 3.5, fill: "#6b7178" }, panelG);
-        const button = (cx, color, dark, label, icon, onPress) => {
+        // a tall panel on the empty paper left of the truck, with big buttons a small finger can hit
+        el("rect", { x: 28, y: 24, width: 172, height: 420, rx: 20, fill: "#cfd3d6", stroke: "#2b2620", "stroke-width": 4 }, panelG);
+        el("rect", { x: 42, y: 38, width: 144, height: 392, rx: 13, fill: "none", stroke: "#8d949b", "stroke-width": 2 }, panelG);
+        for (const [x, y] of [[40, 36], [188, 36], [40, 432], [188, 432]]) el("circle", { cx: x, cy: y, r: 4, fill: "#6b7178" }, panelG);
+        // pulsing rings show a child where to press; they disappear after the first press
+        const hints = [];
+        const pulse = (cx, cy, r0) => {
+          const c = el("circle", { cx, cy, r: r0, fill: "none", stroke: "#c2461c", "stroke-width": 6, opacity: .8, "pointer-events": "none" }, handles);
+          c.innerHTML = `<animate attributeName="r" values="${r0};${r0 + 26};${r0}" dur="1.6s" repeatCount="indefinite"/>` +
+            `<animate attributeName="opacity" values=".85;0;.85" dur="1.6s" repeatCount="indefinite"/>`;
+          hints.push(c); return c;
+        };
+        const done = () => { while (hints.length) hints.pop().remove(); };
+        const button = (cy, color, dark, label, icon, onPress) => {
+          const cx = 114;
           const g = el("g", { tabindex: 0, role: "button", "aria-label": label, style: "cursor:pointer;outline:none" }, panelG);
-          el("circle", { cx, cy: 108, r: 36, fill: "#3a3632" }, g);
-          const cap = el("circle", { cx, cy: 106, r: 30, fill: color, stroke: dark, "stroke-width": 3 }, g);
-          const ico = el("path", { d: icon, fill: "none", stroke: "#fbf8f1", "stroke-width": 5, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+          el("circle", { cx, cy: cy + 3, r: 56, fill: "#3a3632" }, g);
+          const cap = el("circle", { cx, cy, r: 48, fill: color, stroke: dark, "stroke-width": 4 }, g);
+          const ico = el("path", { d: icon, transform: `translate(${cx} ${cy})`, fill: "none", stroke: "#fbf8f1", "stroke-width": 7, "stroke-linecap": "round", "stroke-linejoin": "round" }, g);
+          pulse(cx, cy, 58);
           const press = e => {
-            e && e.preventDefault(); window.__clearStep && window.__clearStep();
-            cap.setAttribute("cy", 110); ico.setAttribute("transform", "translate(0 4)");
-            setTimeout(() => { cap.setAttribute("cy", 106); ico.removeAttribute("transform"); }, 160);
+            e && e.preventDefault(); window.__clearStep && window.__clearStep(); done();
+            cap.setAttribute("cy", cy + 4); ico.setAttribute("transform", `translate(${cx} ${cy + 4})`);
+            setTimeout(() => { cap.setAttribute("cy", cy); ico.setAttribute("transform", `translate(${cx} ${cy})`); }, 160);
             onPress();
           };
           g.addEventListener("pointerdown", press);
           g.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.stopPropagation(); press(e); } });
           return g;
         };
-        // icons: a bin with an arrow up; the curved packer blade; a hand for stop
+        // icons, drawn around the button's centre: a bin with an arrow up; the curved packer blade; a cross for stop
         button(110, "#3f8f4a", "#24572c", "Green button: lift and tip the bin",
-          "M98,120 L98,100 L122,100 L122,120 Z M110,96 L110,82 M103,89 L110,82 L117,89", () => {
+          "M-16,24 L-16,-2 L16,-2 L16,24 Z M0,-8 L0,-28 M-10,-18 L0,-28 L10,-18", () => {
             const resume = stopped; stopped = false;
             const inHopper = bits.some(b => b.state === "rest");
             if (resume || (autoTip === 0 && aPos < .05)) autoTip = 1;     // after a stop it carries on from where it was
             else { note = "Wait, the lifter is already busy."; noteT = 1.6; }
             if (inHopper && aPos < .05 && !resume) { note = "Another bin! Then press the second green button to squash it all."; noteT = 2.2; }
           });
-        button(190, "#3f8f4a", "#24572c", "Second green button: run the packer once",
-          "M174,96 Q176,122 206,118 M178,92 L186,104", () => {
+        button(234, "#3f8f4a", "#24572c", "Second green button: run the packer once",
+          "M-20,-14 Q-18,22 22,16 M-14,-22 L-4,-4", () => {
             const resume = stopped; stopped = false;
             if (!autoPack && (resume || cPos < .01)) { autoPack = true; cTarget = 1; }
             else { note = "Wait, the packer is already busy."; noteT = 1.6; }
           });
-        button(290, "#c0392b", "#7d1f15", "Red button: emergency stop",
-          "M276,96 L304,124 M304,96 L276,124", () => {
+        button(358, "#c0392b", "#7d1f15", "Red button: emergency stop",
+          "M-18,-18 L18,18 M18,-18 L-18,18", () => {
             stopped = true; autoTip = 0; autoPack = false; aTarget = aPos; cTarget = cPos; st.setControl(cPos);
           });
         // the orange beacons on the tailgate: click one to make it flash; they also flash whenever the machine works
@@ -209,8 +221,9 @@
         const glow = el("circle", { cx: BEACON[0], cy: BEACON[1], r: 46, fill: "#ffae1f", opacity: 0, filter: "url(#bk-soft)" }, st.art);
         const glowCore = el("circle", { cx: BEACON[0], cy: BEACON[1], r: 15, fill: "#ffd35c", opacity: 0 }, st.art);
         const hBeacon = el("circle", { cx: BEACON[0], cy: BEACON[1], r: 34, class: "ck-handle", tabindex: 0, role: "button", "aria-label": "Orange warning light", style: "cursor:pointer" }, handles);
+        pulse(BEACON[0], BEACON[1], 36);
         const toggleBeacon = e => {
-          e && e.preventDefault(); beaconOn = !beaconOn;
+          e && e.preventDefault(); done(); beaconOn = !beaconOn;
           note = beaconOn ? "Blink, blink! The orange light tells drivers and cyclists: careful, the truck is working here." : "The orange light is off.";
           noteT = 3;
         };
@@ -231,7 +244,7 @@
         placeBin(0, 0); placePacker(1, TH_REST);
         st.sig.garbage = () => ({ aPos, aTarget, cPos, cTarget, autoTip });
         return {
-          control(v) { if (!autoPack) { cTarget = v; if (Math.abs(v - cPos) > .02) stopped = false; } },
+          control(v) { if (v > .01) done(); if (!autoPack) { cTarget = v; if (Math.abs(v - cPos) > .02) stopped = false; } },
           step(n) {
             for (const [k, list] of Object.entries(arrows)) for (const a of list) +k === n ? a.draw(900) : a.hide();
             st.spot(n ? spots[n] : null);
